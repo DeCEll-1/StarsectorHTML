@@ -50,6 +50,7 @@
   text-align: center;
   align-items: center;
   display: flex;
+  flex-shrink: 0;
 }
 
 .element-list ul li button>div:nth-child(2) {

@@ -1,3 +1,5 @@
+export const MAX_DISTANCE = 2;
+
 export function substringLevenshtein(hay: string, needle: string) {
   hay = hay.toLowerCase(); needle = needle.toLowerCase();
   if (hay.includes(needle)) return 0;

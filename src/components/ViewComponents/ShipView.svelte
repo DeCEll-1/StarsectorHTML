@@ -54,11 +54,7 @@
       : undefined;
 
     const shieldType = csv["shield type"];
-    const defenseStats = getDefenseStats(
-      csv,
-      shieldType,
-      right_click_system
-    );
+    const defenseStats = getDefenseStats(csv, shieldType, right_click_system);
 
     const system = gameData.ship_systems.find(
       (s: System) => firstNonEmpty(skin?.systemId, csv["system id"]) == s.id,
@@ -381,15 +377,15 @@
           Design Type:&nbsp;
         </div>
         <OverlayScrollbarsComponent
+          class="description-scrollbar"
           options={{
             scrollbars: {
               theme: "starsector-scrollbar-theme",
               autoHide: "never",
             },
           }}
-          style="height: 80%;"
         >
-          <p>
+          <p style="width: calc(100% - 8px)">
             {#each shipView?.description as line, i}
               {#if i > 0}
                 <br />
@@ -488,6 +484,35 @@
     font-size: 12px;
   }
 
+  :global(.ship-lore div:nth-child(2)) {
+    height: 80%;
+    padding-top: 2px;
+  }
+  :global(.ship-lore div:nth-child(2)::after),
+  :global(.ship-lore div:nth-child(2)::before) {
+    content: "";
+    position: absolute;
+    height: 2px;
+    /* so it doesnt touch the scroll bar */
+    width: 99%;
+    background-color: var(--ui-blue-dark);
+    opacity: 0.5;
+    transition:
+      background-color 0.5s ease,
+      opacity 0.5s ease;
+  }
+  :global(.ship-lore:has(div:nth-child(2):hover) div:nth-child(2)::after),
+  :global(.ship-lore:has(div:nth-child(2):hover) div:nth-child(2)::before) {
+    content: "";
+    position: absolute;
+    opacity: 0.8;
+    background-color: var(--ui-blue-dark-light);
+  }
+
+  :global(.ship-lore div:nth-child(2)::after) {
+    bottom: 0;
+  }
+
   .ship-lore p {
     margin-bottom: 0px;
   }
@@ -503,19 +528,6 @@
     color: #767676;
     text-shadow: var(--brighten-dark-text) !important;
   }
-
-  /* .related-entries {
-    width: 27%;
-  }
-
-  .related-entries::before {
-    content: "Related entries";
-    height: 16px;
-    display: block;
-    padding-top: 1px;
-    width: 100%;
-    margin-top: -16px;
-  } */
 
   .ship-price::after {
     content: attr(data-price);

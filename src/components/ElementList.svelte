@@ -4,8 +4,12 @@
 -->
 
 <script lang="ts">
-  import Enumerable from "linq";
-  import { CODEX_ICON_SHIPS, ICON_CODEX_ARROW_UP } from "../lib/Constants";
+  import {
+    CODEX_ICON_SHIPS,
+    CODEX_ICON_STATIONS,
+    CODEX_ICON_WEAPONS,
+    ICON_CODEX_ARROW_UP,
+  } from "../lib/Constants";
   import {
     firstNonEmpty,
     getSearchBarPlaceholder,
@@ -20,6 +24,7 @@
   import "overlayscrollbars/overlayscrollbars.css";
   import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
   import { navState } from "../lib/Navigation.svelte";
+  import { getWeaponCandidates } from "../lib/Views/WeaponViewUtils";
 
   let {
     selectedMod,
@@ -35,9 +40,12 @@
       case ViewType.None:
         return "";
       case ViewType.Ship:
+      case ViewType.Station:
         return selectedView.skin
           ? selectedView.skin.skinHullId
           : selectedView.ship!.hullId;
+      case ViewType.Weapon:
+        return selectedView.csv!.id;
       default:
         return "";
     }
@@ -49,9 +57,15 @@
     selectedView = ViewStateFactory.ship(csv, ship, skin);
   };
 
-  //#endregion
+  const selectStation = (csv: ShipCSV, ship?: ShipJSON, skin?: Skin) => {
+    selectedView = ViewStateFactory.station(csv, ship, skin);
+  };
 
-  //#region elements
+  const selectWeapon = (csv: WeaponCSV, weapon: WeaponJson) => {
+    selectedView = ViewStateFactory.weapon(csv, weapon);
+  };
+
+  //#endregion
 
   type ListElement = {
     iconClass: string | undefined;
@@ -62,73 +76,174 @@
     subtitle: string | undefined;
     onClick: (() => void) | undefined;
   };
+
+  const ListGenerator = {
+    [ViewType.None]: (modId: string): ListElement[] => {
+      return [
+        {
+          iconClass: undefined,
+          icon: CODEX_ICON_SHIPS,
+          name: "Ships",
+          subtitle: undefined,
+          id: "Ships",
+          data: undefined,
+          onClick: () => {
+            const candidates = getShipCandidates(filter, modId, true);
+            if (candidates?.length) {
+              selectShip(
+                candidates[0].csv,
+                candidates[0].ship,
+                candidates[0].skin,
+              );
+            } else {
+              selectedView = ViewStateFactory.shipn;
+            }
+          },
+        },
+        {
+          iconClass: undefined,
+          icon: CODEX_ICON_STATIONS,
+          name: "Stations",
+          subtitle: undefined,
+          id: "Stations",
+          data: undefined,
+          onClick: () => {
+            const candidates = getShipCandidates(filter, modId, true, true);
+            if (candidates?.length) {
+              selectStation(
+                candidates[0].csv,
+                candidates[0].ship,
+                candidates[0].skin,
+              );
+            } else {
+              selectedView = ViewStateFactory.stationn;
+            }
+          },
+        },
+        {
+          iconClass: undefined,
+          icon: CODEX_ICON_WEAPONS,
+          name: "Weapons",
+          subtitle: undefined,
+          id: "Weapons",
+          data: undefined,
+          onClick: () => {
+            const candidates = getWeaponCandidates(filter, modId, true);
+            if (candidates?.length) {
+              selectWeapon(candidates[0].weapon_data, candidates[0].weapon);
+            } else {
+              selectedView = ViewStateFactory.weaponn;
+            }
+          },
+        },
+      ];
+    },
+
+    [ViewType.Ship]: (modId: string): ListElement[] => {
+      return getShipCandidates(filter, modId).map((s) => {
+        const id = s.type === "ship" ? s.ship.hullId : s.skin.skinHullId;
+        const hullName = firstNonEmpty(
+          s.csv?.name,
+          s.skin?.hullName,
+          s.ship?.hullName,
+        );
+        const spritePath =
+          (s.type === "ship" ? s.ship.spriteName : s.skin.spriteName) ||
+          s.ship.spriteName;
+
+        if (!spritePath) {
+          throw new Error(
+            "Could not find sprite for ship: " + JSON.stringify(s),
+          );
+        }
+
+        return {
+          iconClass: undefined,
+          icon: spritePath,
+          name: hullName,
+          id: `${id}`,
+          data: s,
+          subtitle: s.csv.designation,
+          onClick: () => selectShip(s.csv, s.ship, s.skin),
+        };
+      });
+    },
+
+    [ViewType.Station]: (modId: string): ListElement[] => {
+      return getShipCandidates(filter, modId, false, true).map((s) => {
+        const id = s.type === "ship" ? s.ship.hullId : s.skin.skinHullId;
+        const hullName = firstNonEmpty(
+          s.csv?.name,
+          s.skin?.hullName,
+          s.ship?.hullName,
+        );
+        const spritePath =
+          (s.type === "ship" ? s.ship.spriteName : s.skin.spriteName) ||
+          s.ship.spriteName;
+
+        if (!spritePath) {
+          throw new Error(
+            "Could not find sprite for station: " + JSON.stringify(s),
+          );
+        }
+
+        return {
+          iconClass: undefined,
+          icon: spritePath,
+          name: hullName,
+          id: `${id}`,
+          data: s,
+          subtitle: s.csv.designation,
+          onClick: () => selectStation(s.csv, s.ship, s.skin),
+        };
+      });
+    },
+
+    [ViewType.Weapon]: (modId: string): ListElement[] => {
+      return getWeaponCandidates(filter, modId, false).map((s) => {
+        const id = s.weapon_data.id;
+        const weaponName = s.weapon_data.name;
+        const spritePath = firstNonEmpty(
+          s.weapon.turretSprite,
+          s.weapon.hardpointSprite,
+        );
+
+        if (!spritePath) {
+          throw new Error(
+            "Could not find sprite for weapon: " + JSON.stringify(s),
+          );
+        }
+
+        let iconClass = "svg-weapon-overlay ";
+
+        iconClass += `${firstNonEmpty(s.weapon?.mountTypeOverride, s.weapon.type)[0].toUpperCase() + "_" + s.weapon.size[0].toUpperCase()}`;
+
+        return {
+          iconClass: iconClass,
+          icon: spritePath,
+          name: weaponName,
+          id: `${id}`,
+          data: s,
+          subtitle: s.weapon.size,
+          onClick: () => selectWeapon(s.weapon_data, s.weapon),
+        };
+      });
+    },
+  };
+
+  //#region elements
+
   let elements: ListElement[] = $derived.by(() => {
     const viewType = selectedView.type;
     const modId = selectedMod.id;
 
-    switch (viewType) {
-      case ViewType.None:
-        return [
-          {
-            iconClass: undefined,
-            icon: CODEX_ICON_SHIPS,
-            name: "Ships",
-            subtitle: undefined,
-            id: "Ships",
-            data: undefined,
-            onClick: () => {
-              const candidates = getShipCandidates(filter, modId, true);
-              if (candidates?.length) {
-                selectShip(
-                  candidates[0].csv,
-                  candidates[0].ship,
-                  candidates[0].skin,
-                );
-              } else {
-                selectedView = ViewStateFactory.shipn;
-              }
-            },
-          },
-        ];
-
-      case ViewType.Ship:
-        return getShipCandidates(filter, modId).map((s) => {
-          const id = s.type === "ship" ? s.ship.hullId : s.skin.skinHullId;
-          const hullName =
-            s.type === "ship" ? s.ship.hullName : s.skin.hullName;
-          const spritePath =
-            (s.type === "ship" ? s.ship.spriteName : s.skin.spriteName) ||
-            s.ship.spriteName;
-
-          if (!spritePath) {
-            throw new Error(
-              "Could not find sprite for ship: " + JSON.stringify(s),
-            );
-          }
-
-          return {
-            iconClass: undefined,
-            icon: spritePath,
-            name: hullName,
-            id: `${id}`,
-            data: s,
-            subtitle: s.csv.designation,
-            onClick: () => selectShip(s.csv, s.ship, s.skin),
-          };
-        });
-
-      default:
-        return [];
-    }
+    return ListGenerator[viewType](modId);
   });
 
   //#endregion
   let searchInput: HTMLInputElement | undefined = $state();
   let goUpButton: HTMLButtonElement | undefined = $state();
   let list: HTMLUListElement | undefined = $state();
-  // let overlayScrollbarsComponent: OverlayScrollbarsComponent | undefined =
-  //   $state();
-  // let listContainer: HTMLDivElement | undefined = $state();
   let filter: string = $state("");
   let cycleIndex: number = $state(0);
   let previousKey: string = $state("");
@@ -144,7 +259,7 @@
 
     if (key.length != 1) return;
 
-    const didPressSearchShortcut = key === "/" || key === "\"" || key === "'";
+    const didPressSearchShortcut = key === "/" || key === '"' || key === "'";
     if (didPressSearchShortcut) {
       searchInput.focus();
       event.preventDefault();
@@ -180,7 +295,7 @@
         matchedIndex = elements.findIndex(isNthMatch);
       }
 
-      navState.selectShipById(elements[matchedIndex].id, selectedMod.id);
+      navState.getSelectionMethodByViewType()[selectedView.type]?.(elements[matchedIndex].id, selectedMod.id);
       const elementButtons = list?.querySelectorAll("li button");
       // we +1 here because ... exists
       const targetButton = elementButtons?.[
@@ -302,6 +417,8 @@
 </div>
 
 <style>
+  @import "../css/mounts.css";
+
   .element-list {
     z-index: 200;
   }
@@ -366,6 +483,34 @@
     top: -20px;
     left: 0px;
     width: 100%;
+  }
+
+  /* #endregion */
+
+  /* #region weapons */
+
+  :global(.svg-weapon-overlay) {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    align-content: center;
+    flex-direction: column;
+  }
+
+  :global(.svg-weapon-overlay)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: 100%;
+    pointer-events: none;
+    z-index: 0;
+    background-repeat: no-repeat;
+    background-position: center center;
+  }
+
+  :global(.svg-weapon-overlay) img {
+    transform: rotateZ(45deg);
   }
 
   /* #endregion */

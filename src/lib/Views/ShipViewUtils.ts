@@ -3,7 +3,7 @@
 import Enumerable from "linq";
 import { gameData } from "../GameData";
 import { capitalize, firstNonEmpty, resolve_mod_image_path } from "../Utils";
-import { substringLevenshtein } from "../Levenshtein";
+import { MAX_DISTANCE, substringLevenshtein } from "../Levenshtein";
 
 export function getShipByWingId(wingId: string): ShipCSV | undefined {
   const variantID = gameData.wing_data.find((s) => s.id == wingId)?.variant;
@@ -142,21 +142,24 @@ export function getSpritePath(ship: ShipJSON, skin?: Skin) {
   return resolve_mod_image_path(spritePath, mod!);
 }
 
-
-const MAX_DISTANCE = 2;
-
-function isShipLegit(args: { ship?: ShipJSON, skin?: Skin, modId?: string, filter?: string; } = {}) {
-  args = { ...{ modId: "starsector-core", filter: "" }, ...args };
+function isShipLegit(args: { ship?: ShipJSON, skin?: Skin, modId?: string, filter?: string; isStation?: boolean; } = {}) {
+  args = { ...{ modId: "starsector-core", filter: "", isStation: false }, ...args };
   const owner = args.skin?.owner ?? args.ship?.owner;
   if (!args.ship) return false;
   if (owner !== args.modId) return false;
   if (args.ship.hullSize === "FIGHTER") return false;
   if (args.skin?.restoreToBaseHull) return false;
+  
   const csvId = args.skin ? args.skin.baseHullId : args.ship.hullId;
   const csv = gameData.ship_data.find(s => s.id === csvId);
   if (!csv) return false;
   if (csv.hints.includes("HIDE_IN_CODEX")) return false;
-  if (csv.hints.includes("STATION")) return false;
+
+  // Station check: if isStation is true, it MUST include "STATION"; if false, it must NOT include "STATION"
+  const isStationHint = csv.hints.includes("STATION");
+  if (args.isStation && !isStationHint) return false;
+  if (!args.isStation && isStationHint) return false;
+
   if (csv.name.startsWith("#")) return false;
   if (args.filter) {
     const nameToSearch = args.skin ? args.skin.hullName : csv.name;
@@ -180,12 +183,13 @@ export type ShipCandidate =
     skin: Skin;
     csv: ShipCSV;
   };
-export function getShipCandidates(filter: string, modID: string, onlyFirst?: boolean) {
+
+export function getShipCandidates(filter: string, modID: string, onlyFirst?: boolean, isStation: boolean = false) {
   const candidates: ShipCandidate[] = [];
 
   //#region add ships to the list
-  for (const ship of gameData.ships) {
-    if (!isShipLegit({ ship: ship, modId: modID, filter: filter })) continue;
+  for (const ship of onlyFirst ? gameData.ships.sort((a, b) => a.hullName?.localeCompare(b.hullName)) : gameData.ships) {
+    if (!isShipLegit({ ship: ship, modId: modID, filter: filter, isStation })) continue;
 
     const csv = gameData.ship_data.find(s => s.id === ship.hullId)!;
     candidates.push({ type: 'ship', ship, csv });
@@ -195,11 +199,11 @@ export function getShipCandidates(filter: string, modID: string, onlyFirst?: boo
   //#endregion
 
   //#region add skins to the list
-  for (const skin of gameData.skins) {
+  for (const skin of onlyFirst ? gameData.skins.sort((a, b) => a.hullName?.localeCompare(b.hullName)) : gameData.skins) {
     const ship = gameData.ships.find(s => s.hullId === skin.baseHullId);
     if (!ship) continue; // if base hulls missing skip
 
-    if (!isShipLegit({ ship: ship, skin, modId: modID, filter })) continue;
+    if (!isShipLegit({ ship: ship, skin, modId: modID, filter, isStation })) continue;
 
     const csv = gameData.ship_data.find(s => s.id === skin.baseHullId)!;
     candidates.push({ type: 'skin', skin, ship, csv });

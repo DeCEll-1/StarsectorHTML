@@ -13,6 +13,7 @@
   import { ViewStateFactory, ViewType, type ViewState } from "./lib/Viewtypes";
   import { navState } from "./lib/Navigation.svelte";
   import { OverlayScrollbars, ClickScrollPlugin } from "overlayscrollbars";
+    import WeaponView from "./components/ViewComponents/WeaponView.svelte";
 
   if (typeof window !== "undefined") {
     (window as any).gameData = gameData;
@@ -38,6 +39,10 @@
     <EmptyView></EmptyView>
   {:else if navState.selectedView.type === ViewType.Ship}
     <ShipView {...navState.selectedView} />
+  {:else if navState.selectedView.type === ViewType.Station}
+    <ShipView {...navState.selectedView} />
+  {:else if navState.selectedView.type === ViewType.Weapon}
+    <WeaponView {...navState.selectedView} />
   {/if}
   <div></div>
 </div>

@@ -39,7 +39,7 @@ export function resolve_mod_icon(path: string | null | undefined, mod?: ModInfo)
 
 export function capitalize(s: string | undefined) { return ((s?.[0] ?? "NULL").toUpperCase() + (s ?? "NULL").slice(1).toLowerCase()).replace("_", " "); }
 
-export function firstNonEmpty(...vals: (string | undefined)[]) {
+export function firstNonEmpty(...vals: (any | undefined)[]) {
   const retVal = vals.find(v => v != null && v !== "");
   if (retVal)
     return retVal;
@@ -51,5 +51,7 @@ export function getSearchBarPlaceholder(state: ViewState): string {
   return "Search for (/, ', \") " + {
     [ViewType.None]: "",
     [ViewType.Ship]: "ships...",
+    [ViewType.Station]: "stations...",
+    [ViewType.Weapon]: "weapons...",
   }[state.type];
 }
