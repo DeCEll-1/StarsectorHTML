@@ -2,7 +2,7 @@
 
 import Enumerable from "linq";
 import { gameData } from "../GameData";
-import { capitalize, firstNonEmpty, resolve_mod_image_path } from "../Utils";
+import { capitalize, firstNonEmpty, resolveModImagePath, resolveModImagePathFromOwner } from "../Utils";
 import { MAX_DISTANCE, substringLevenshtein } from "../Levenshtein";
 
 export function getShipByWingId(wingId: string): ShipCSV | undefined {
@@ -22,7 +22,7 @@ export function getDefenseStats(csv: ShipCSV, shieldType: string, right_click_sy
     }[shieldType] ?? "—"
   );
 
-  
+
 
   let prop1Name = "\u00A0", prop1Val = "";
   let prop2Name = "\u00A0", prop2Val = "";
@@ -125,21 +125,10 @@ export function getHullmods(ship: ShipJSON, skin?: Skin) {
   return gameData.hull_mods.filter((m: Hullmod) => builtInMods.includes(m.id));
 }
 
-export function getDescriptionLines(description?: Description) {
-  return ([
-    description?.text1,
-    description?.text2,
-    description?.text3,
-    description?.text4,
-    description?.text5,
-  ].filter(Boolean) as string[]).join("\r\n").split("\r\n");
-}
-
 export function getSpritePath(ship: ShipJSON, skin?: Skin) {
   const spritePath = firstNonEmpty(skin?.spriteName, ship.spriteName);
   const modOwner = skin ? skin.owner : ship.owner;
-  const mod = gameData.mods.find((s: any) => s.id == modOwner);
-  return resolve_mod_image_path(spritePath, mod!);
+  return resolveModImagePathFromOwner(spritePath, modOwner);
 }
 
 function isShipLegit(args: { ship?: ShipJSON, skin?: Skin, modId?: string, filter?: string; isStation?: boolean; } = {}) {
@@ -149,7 +138,7 @@ function isShipLegit(args: { ship?: ShipJSON, skin?: Skin, modId?: string, filte
   if (owner !== args.modId) return false;
   if (args.ship.hullSize === "FIGHTER") return false;
   if (args.skin?.restoreToBaseHull) return false;
-  
+
   const csvId = args.skin ? args.skin.baseHullId : args.ship.hullId;
   const csv = gameData.ship_data.find(s => s.id === csvId);
   if (!csv) return false;

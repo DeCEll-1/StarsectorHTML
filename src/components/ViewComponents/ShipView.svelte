@@ -4,13 +4,13 @@
   import {
     capitalize,
     firstNonEmpty,
-    resolve_mod_image_path,
+    getDescriptionLines,
+    getFormattedPrice,
   } from "../../lib/Utils";
   import WrapperView from "./WrapperView.svelte";
   import {
     getArmaments,
     getDefenseStats,
-    getDescriptionLines,
     getHullmods,
     getShipByWingId,
     getSpritePath,
@@ -116,9 +116,7 @@
       designType: csv["tech/manufacturer"],
       designColor: gameData.colors[csv["tech/manufacturer"]],
       description: descriptionLines,
-      price: (parseFloat(csv["base value"]) * (skin?.baseValueMult ?? 1.0))
-        .toLocaleString("en-US", { style: "currency", currency: "EUR" })
-        .slice(1),
+      price: getFormattedPrice(csv["base value"]),
       image: imagePath,
     };
   });
@@ -366,11 +364,11 @@
 
     <div class="lower-content d-block">
       <div
-        class="ship-lore me-1"
+        class="lore me-1"
         style:height={`calc(100vh - (${upperSectionHeight}px + 57px))`}
       >
         <div
-          class="ship-class mb-2"
+          class="class mb-2"
           data-class-name={shipView?.designType}
           style="--data-class-color: {shipView?.designColor};"
         >
@@ -395,7 +393,7 @@
           </p>
         </OverlayScrollbarsComponent>
         <br />
-        <p class="mb-0 ship-price" data-price={shipView?.price}>
+        <p class="mb-0 price" data-price={shipView?.price}>
           Base value: &nbsp;
         </p>
       </div>
@@ -472,66 +470,5 @@
   .lower-content {
     width: 100%;
     justify-content: space-around;
-  }
-
-  .ship-lore {
-    color: white;
-    text-shadow: none;
-    width: 100%;
-    border: 1px solid #15414d;
-    padding: 8px;
-    box-sizing: border-box;
-    font-size: 12px;
-  }
-
-  :global(.ship-lore div:nth-child(2)) {
-    height: 80%;
-    padding-top: 2px;
-  }
-  :global(.ship-lore div:nth-child(2)::after),
-  :global(.ship-lore div:nth-child(2)::before) {
-    content: "";
-    position: absolute;
-    height: 2px;
-    /* so it doesnt touch the scroll bar */
-    width: 99%;
-    background-color: var(--ui-blue-dark);
-    opacity: 0.5;
-    transition:
-      background-color 0.5s ease,
-      opacity 0.5s ease;
-  }
-  :global(.ship-lore:has(div:nth-child(2):hover) div:nth-child(2)::after),
-  :global(.ship-lore:has(div:nth-child(2):hover) div:nth-child(2)::before) {
-    content: "";
-    position: absolute;
-    opacity: 0.8;
-    background-color: var(--ui-blue-dark-light);
-  }
-
-  :global(.ship-lore div:nth-child(2)::after) {
-    bottom: 0;
-  }
-
-  .ship-lore p {
-    margin-bottom: 0px;
-  }
-
-  .ship-class::after {
-    content: attr(data-class-name);
-    color: var(--data-class-color);
-    text-shadow: var(--brighten-dark-text) !important;
-  }
-
-  .ship-class,
-  .ship-price {
-    color: #767676;
-    text-shadow: var(--brighten-dark-text) !important;
-  }
-
-  .ship-price::after {
-    content: attr(data-price);
-    color: #ffdd00;
-    text-shadow: none !important;
   }
 </style>

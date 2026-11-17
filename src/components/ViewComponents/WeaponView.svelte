@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
   import {
     ICON_DAMAGE_TYPE_ENERGY,
     ICON_DAMAGE_TYPE_FRAGMENTATION,
@@ -7,9 +8,24 @@
     ICON_DAMAGE_TYPE_OTHER,
   } from "../../lib/Constants";
   import { gameData } from "../../lib/GameData";
-  import { capitalize, firstNonEmpty } from "../../lib/Utils";
-  import { WeaponDamageType } from "../../lib/Views/WeaponViewUtils";
+  import {
+    capitalize,
+    firstNonEmpty,
+    getDescriptionLines,
+    getFormattedPrice,
+    resolveModImagePath,
+  } from "../../lib/Utils";
+  import {
+    getAncillary,
+    getDescriptionLinesWeapon,
+    getPrimary,
+    getWeaponRefineDelay,
+    ProjectileSpecClass,
+    WeaponDamageType,
+    WeaponTypes,
+  } from "../../lib/Views/WeaponViewUtils";
   import WrapperView from "./WrapperView.svelte";
+  import type { WeaponView } from "../../types/ViewTypes/WeaponView";
 
   let {
     csv,
@@ -21,31 +37,15 @@
 
   let headerText = $derived(csv?.name ?? "");
 
-  export function format(text: string, highlights: string[] | string): string {
-    const els = Array.isArray(highlights) ? highlights : [highlights];
-    const parts = text.split("%s");
-
-    return parts.reduce((acc, curr, i) => {
-      const highlight =
-        els[i] !== undefined
-          ? `<span class='stat-yellow'>${els[i]}</span>`
-          : "";
-      return acc + curr + highlight;
-    }, "");
-  }
-
-  // Computed Weapon View State mirroring your old procedural functions
-  let weaponView = $derived.by(() => {
-    if (!csv || !weapon) return null;
+  let weaponView: WeaponView | undefined = $derived.by(() => {
+    if (!csv || !weapon) return undefined;
 
     const projectile = gameData.projectiles.find(
       (s) => s.id == weapon.projectileSpecId,
-    );
+    )!;
     const description = gameData.descriptions.find(
       (d) => d.id === weapon.id && d.type === "WEAPON",
     );
-    csv["burst size"] = firstNonEmpty(csv["burst size"], 1);
-    csv["reload size"] = firstNonEmpty(csv["reload size"], 1);
     const tech = csv["tech/manufacturer"];
 
     const color: Color =
@@ -58,201 +58,403 @@
           ? { type: tech, hex: "#9BE4FF" }
           : { type: "Common", hex: "#BEC8C8" };
 
-    let typeImageSrc = ICON_DAMAGE_TYPE_OTHER;
-    switch (csv.type) {
-      case WeaponDamageType.ENERGY:
-        typeImageSrc = ICON_DAMAGE_TYPE_ENERGY;
-        break;
-      case WeaponDamageType.FRAGMENTATION:
-        typeImageSrc = ICON_DAMAGE_TYPE_FRAGMENTATION;
-        break;
-      case WeaponDamageType.HIGH_EXPLOSIVE:
-        typeImageSrc = ICON_DAMAGE_TYPE_HIGH_EXPLOSIVE;
-        break;
-      case WeaponDamageType.KINETIC:
-        typeImageSrc = ICON_DAMAGE_TYPE_KINETIC;
-        break;
-      case WeaponDamageType.OTHER:
-        typeImageSrc = ICON_DAMAGE_TYPE_OTHER;
-        break;
-    }
+    const price = getFormattedPrice(csv["base value"]);
+
+    const image = resolveModImagePath(
+      weapon.turretSprite,
+      gameData.modsMap.get(weapon.owner)!,
+    );
+
+    const isBeam = csv["beam speed"] != "" && Number(csv["beam speed"]) != 0;
+
+    const primary = getPrimary(csv, weapon);
+
+    const ancillary = getAncillary(csv, weapon, projectile);
+
+    const barrelRenderingDatas = gameData.barrelRenderingData.get(weapon.id);
 
     return {
+      csv,
+      weapon,
+      projectile,
+      primary,
+      ancillary,
+      isBeam,
+      isBurst: primary.isBurst,
+      noStandardData: csv.tags.includes("no_standard_data"),
+      noDPSInTooltip: csv.noDPSInTooltip.toLowerCase() == "true",
+      canSustain: primary.canSustain,
       designClassName: color.type,
       designColor: color.hex,
-      designType: color.type === "Common" ? "" : color.type,
-      description: descHtml,
-      price: csv["base value"],
-      baseValue: priceStr,
+      designType: color.type,
+      description: description,
+      price: price,
+      imageSource: image,
+      barrelRenderingDatas: barrelRenderingDatas,
+      mountClass: `${firstNonEmpty(weapon?.mountTypeOverride, weapon.type)[0].toUpperCase() + "_" + weapon.size[0].toUpperCase()}`,
+      // primary data
       primaryRole: csv.primaryRoleStr,
-      mountType: `${capitalize(weapon.size ?? "")}, ${capitalize(weapon.mountTypeOverride ?? weapon.type ?? "")}`,
-      statModifierSpecification:
-        weapon.mountTypeOverride && weapon.type !== weapon.mountTypeOverride
-          ? `Counts as ${capitalize(weapon.type)} for stat modifiers`
-          : null,
-      opCost: csv.OPs,
-      range: csv.range,
-      damage: damageText,
-      damageSecond: damageSecondText,
-      empDamage: isBeam
-        ? (Number(csv.emp) || 0) * (chargedown + chargeup)
-        : csv.emp,
-      hasEmp: Boolean(csv.emp),
-      fluxSecond:
-        energySec > 0
-          ? Number(((energySec * burstSize) / sum).toFixed(0)).toString()
-          : "0",
-      fluxShot: energyShot.toString(),
-      fluxNonEmpDamage:
-        energyShot > 0 && damageShot > 0
-          ? (energyShot / damageShot).toFixed(2)
-          : "0",
-      customPrimary: customPrimaryHtml,
-      typeImageSrc,
-      damageType: capitalize(csv.type),
-      tracking: csv.trackingStr,
-      turn: csv.turnRateStr || getTurnRate(Number(csv["turn rate"])),
-      speed: csv.speedStr,
-      accuracy: csv.accuracyStr || getSpread(Number(csv["max spread"])),
-      secondsReload:
-        ammoSec > 0
-          ? Number(((1.0 / ammoSec) * reloadSize).toFixed(2)).toString()
-          : "0",
-      maxAmmo: csv.ammo,
-      reloadSize: reloadSize,
-      refireDelay: Number(refire_delay.toFixed(2)).toString(),
-      customAncillary: customAncillaryHtml,
-      mountClass,
+      mountType:
+        capitalize(weapon.size ?? "") +
+        ", " +
+        capitalize(weapon.mountTypeOverride ?? weapon.type ?? ""),
+      statModifierSpecification: primary.statModifierSpecification,
+      slotSpecification: primary.slotSpecification,
+      opCost: primary.op,
+
+      range: primary.range,
+      damage: primary.damage.toString(),
+      damageSecondName: primary.damageSecondName,
+      damageSecond: primary.damageSecond.toFixed(0),
+      burstDps: primary.burstDps.toFixed(0),
+      burstDamage: primary.burstDamage.toFixed(0),
+      burstSize: primary.burstSize.toString(),
+
+      emp: primary.emp.toString(),
+      empSecond: primary.empPs.toString(),
+      hasEmp: primary.hasEmp,
+      burstFps: primary.burstFps.toFixed(0),
+      burstFlux: primary.burstFlux.toFixed(0),
+
+      fluxSecondName: primary.fluxSecondName,
+      fluxSecond: primary.fluxSecond.toFixed(0),
+      fluxShot: primary.flux.toString(),
+      fluxDamage: primary.fluxDamage.toFixed(2),
+
+      noRechargeAmmoDisplay: primary.noRechargeAmmoDisplay,
+
+      customPrimary: primary.customHtml,
+
+      // ancillary data
+      damageType: ancillary.damageType,
+      damageTypeFlavor: ancillary.damageTypeFlavor,
+      typeImageSrc: ancillary.typeImageSrc,
+
+      speed: ancillary.speed,
+      tracking: ancillary.tracking,
+      hitpoints: ancillary.hitpoints,
+
+      accuracy: ancillary.accuracy,
+      turn: ancillary.turn,
+
+      maxAmmoName: ancillary.maxAmmoName,
+      maxAmmo: ancillary.maxAmmo,
+      secondsReloadName: ancillary.secondsReloadName,
+      secondsReload: ancillary.secondsReload,
+      reloadSizeName: ancillary.reloadSizeName,
+      reloadSize: ancillary.reloadSize,
+
+      refireDelay: ancillary.refireDelay,
+
+      customAncillary: ancillary.customHtml,
     };
   });
   $inspect(weaponView);
-
-  function getTurnRate(turnRate: number) {
-    if (turnRate <= 0) return "Can't turn";
-    if (turnRate <= 5) return "Very Slow";
-    if (turnRate <= 15) return "Slow";
-    if (turnRate <= 25) return "Medium";
-    if (turnRate <= 35) return "Fast";
-    if (turnRate <= 50) return "Very Fast";
-    return "Excellent";
-  }
-
-  function getSpread(maxSpread: number) {
-    if (maxSpread <= 0) return "Perfect";
-    if (maxSpread <= 2) return "Excellent";
-    if (maxSpread <= 5) return "Good";
-    if (maxSpread <= 10) return "Medium";
-    if (maxSpread <= 15) return "Poor";
-    if (maxSpread <= 20) return "Very Poor";
-    return "Terrible";
-  }
 </script>
 
 <WrapperView {headerText}>
   {#if weaponView}
     <div class="item-view">
       <div class="d-flex justify-space-between">
-        <div class="ship-lore" style="width: 59%; height: min-content;">
+        <div class="lore me-1 mt-2">
           <div
-            class="ship-class mb-4"
-            data-class-name={weaponView.designClassName}
-            style="--data-class-color: {weaponView.designColor}; font-size: 10px;"
+            class="class mb-2"
+            data-class-name={weaponView?.designType}
+            style="--data-class-color: {weaponView?.designColor};"
           >
-            Design Type: {weaponView.designType}
+            Design Type:&nbsp;
           </div>
-
-          <p>{@html weaponView.description}</p>
-
-          <p class="ship-price" data-price={weaponView.price}>
-            Base value: {weaponView.baseValue}
+          <OverlayScrollbarsComponent
+            class="description-scrollbar"
+            options={{
+              scrollbars: {
+                theme: "starsector-scrollbar-theme",
+                autoHide: "never",
+              },
+            }}
+          >
+            <p style="width: calc(100% - 8px)">
+              {#each weaponView?.description?.text1?.split("\n") as line, i}
+                {#if i > 0}
+                  <br />
+                {/if}
+                {line}
+              {/each}
+              {#if weaponView?.description?.text2}
+                <!-- svelte-ignore node_invalid_placement_ssr -->
+                <div class="class mt-2 float-end" style="font-size:10px;">
+                  {weaponView?.description?.text2}
+                </div>
+                <br />
+              {/if}
+            </p>
+          </OverlayScrollbarsComponent>
+          <br />
+          <p class="mb-0 price" data-price={weaponView?.price}>
+            Base value: &nbsp;
           </p>
         </div>
 
-        <div style="width: 39%" class="me-4">
+        <div style="width: 39%; flex-shrink: 0;" class="me-1 mt-2">
           <div class="header">Primary data</div>
           <div>
             <div class="d-flex justify-space-between">
-              <div style="width: 75%;" class="pt-4">
+              <div class="view-weapon-img-container center">
+                <div
+                  class="svg-weapon-overlay {weaponView.mountClass}"
+                  style="margin: auto"
+                >
+                  <div>
+                    <img
+                      class="d-flex weapon-layer"
+                      alt={headerText}
+                      src={weaponView.imageSource}
+                    />
+                    {#if weaponView.barrelRenderingDatas}
+                      {#each weaponView.barrelRenderingDatas as barrel}
+                        <img
+                          class="projectile-layer"
+                          src={barrel.image}
+                          style="
+                        --barrel-x: {barrel.xOffset}px;
+                        --barrel-y: {-barrel.yOffset}px;
+                        --angle: {barrel.angleOffset}deg;
+                      "
+                          alt="Projectile"
+                        />
+                      {/each}
+                    {/if}
+                  </div>
+                </div>
+              </div>
+              <div style="width: 75%;" class="pt-2">
                 <div class="weapon-stats">
                   <ul>
                     <li>Primary Role<span>{weaponView.primaryRole}</span></li>
                     <li>Mount type<span>{weaponView.mountType}</span></li>
+                    {#if weaponView.slotSpecification}
+                      <!-- zero width joiner is used here instead of space bar as the text is too long -->
+                      <li>&zwj;<span>{weaponView.slotSpecification}</span></li>
+                    {/if}
                     {#if weaponView.statModifierSpecification}
                       <li>
-                        <span>{weaponView.statModifierSpecification}</span>
+                        &zwj;<span>{weaponView.statModifierSpecification}</span>
                       </li>
                     {/if}
                     <li>Ordnance points<span>{weaponView.opCost}</span></li>
-                    <li> </li>
-                    <li>Range<span>{weaponView.range}</span></li>
-                    <li>Damage<span>{weaponView.damage}</span></li>
-                    <li>
-                      Damage / second<span>{weaponView.damageSecond}</span>
-                    </li>
-                    {#if weaponView.hasEmp}
-                      <li>EMP damage<span>{weaponView.empDamage}</span></li>
+
+                    <!-- Spacer 1: Only if anything renders below Ordnance points -->
+                    {#if !weaponView.noStandardData || Number(weaponView.fluxSecond) > 0 || weaponView.noRechargeAmmoDisplay}
+                      <li>&nbsp;</li>
                     {/if}
-                    <li> </li>
-                    <li>Flux / second<span>{weaponView.fluxSecond}</span></li>
-                    <li>Flux / shot<span>{weaponView.fluxShot}</span></li>
-                    <li>
-                      Flux / non-EMP damage<span
-                        >{weaponView.fluxNonEmpDamage}</span
-                      >
-                    </li>
+
+                    {#if !weaponView.noStandardData}
+                      <li>Range<span>{weaponView.range}</span></li>
+                      {#if weaponView.damage && !(weaponView.isBeam && !weaponView.isBurst)}
+                        <li>
+                          Damage<span>
+                            {#if weaponView.isBeam && weaponView.isBurst}
+                              {weaponView.burstDamage}
+                            {:else if weaponView.isBurst}
+                              {weaponView.damage}x{weaponView.burstSize}
+                            {:else}
+                              {weaponView.damage}
+                            {/if}
+                          </span>
+                        </li>
+                      {/if}
+                      {#if weaponView.damageSecond && !weaponView.noDPSInTooltip}
+                        <li>
+                          {weaponView.damageSecondName}<span>
+                            {#if !weaponView.canSustain}
+                              {weaponView.burstDps} ({weaponView.damageSecond})
+                            {:else}
+                              {weaponView.damageSecond}
+                            {/if}
+                          </span>
+                        </li>
+                      {/if}
+                      {#if weaponView.hasEmp}
+                        <li>EMP damage<span>{weaponView.emp}</span></li>
+                      {/if}
+
+                      <!-- Spacer 2: Separates Damage/EMP from Flux or "No flux cost to fire" -->
+                      {#if Number(weaponView.fluxSecond) > 0 || weaponView.noRechargeAmmoDisplay}
+                        <li>&nbsp;</li>
+                      {/if}
+                    {/if}
+
+                    <!-- Flux block (renders whenever fluxSecond > 0, regardless of noStandardData) -->
+                    {#if Number(weaponView.fluxSecond) > 0}
+                      {#if !weaponView.noDPSInTooltip}
+                        <li>
+                          {weaponView.fluxSecondName}<span>
+                            {#if !weaponView.canSustain}
+                              {weaponView.burstFps} ({weaponView.fluxSecond})
+                            {:else}
+                              {weaponView.fluxSecond}
+                            {/if}
+                          </span>
+                        </li>
+                      {/if}
+                      {#if weaponView.fluxShot && !weaponView.isBeam}
+                        <li>Flux / shot<span>{weaponView.fluxShot}</span></li>
+                      {/if}
+                      {#if weaponView.fluxDamage}
+                        <li>
+                          {weaponView.hasEmp
+                            ? "Flux / non-EMP damage"
+                            : "Flux / damage"}<span
+                            >{Number(weaponView.fluxDamage)}</span
+                          >
+                        </li>
+                      {/if}
+                    {/if}
+
+                    {#if weaponView.noRechargeAmmoDisplay}
+                      <!-- Spacer 3: Only added when BOTH flux > 0 AND limited ammo (matches Java's `else if (n2 != 0) { ++n5; }`) -->
+                      {#if Number(weaponView.fluxSecond) > 0}
+                        <li>&nbsp;</li>
+                      {/if}
+                      <li>
+                        <span class="stat-yellow me-0" style="float:right"
+                          >{weaponView.noRechargeAmmoDisplay}</span
+                        >
+                      </li>
+                    {/if}
                   </ul>
                 </div>
               </div>
             </div>
 
-            <div class="d-block mt-4">
-              {@html weaponView.customPrimary}
-            </div>
+            {#if weaponView.customPrimary}
+              <div class="d-block mt-1">
+                {@html weaponView.customPrimary}
+              </div>
+            {/if}
 
             <div class="header mt-2">Ancillary stats</div>
             <div class="d-flex justify-space-between">
-              <div class="view-weapon-img-container {weaponView.mountClass}">
+              <div
+                class="view-weapon-img-container mt-1 {weaponView.mountClass}"
+              >
                 <img
                   src={weaponView.typeImageSrc}
                   style="width: 80px; height: 80px; max-width: 72px; max-height: 72px;"
                   alt=""
                 />
               </div>
-              <div style="width: 75%;" class="pt-4 ms-4">
+              <div style="width: 75%;" class="pt-1 ms-2">
                 <div class="weapon-stats">
                   <ul>
-                    <li>Damage Type<span>{weaponView.damageType}</span></li>
-                    <li> </li>
-                    {#if weaponView.tracking}
-                      <li>Tracking<span>{weaponView.tracking}</span></li>
+                    <!-- Group 1: Damage Type & Flavor -->
+                    {#if !weaponView.noStandardData}
+                      <li>
+                        Damage Type<span
+                          >{weaponView.damageType}{#if weaponView.isBeam}&nbsp;(Beam){/if}</span
+                        >
+                      </li>
+                      {#if weaponView.damageTypeFlavor}
+                        <li>
+                          &nbsp;<span
+                            >{weaponView.damageTypeFlavor}{#if weaponView.csv.tags.includes("damage_soft_flux")}&nbsp;(no
+                              hard flux)
+                            {/if}</span
+                          >
+                        </li>
+                      {/if}
+                      <li>&nbsp;</li>
                     {/if}
-                    {#if weaponView.speed}
-                      <li>Speed<span>{weaponView.speed}</span></li>
+
+                    <!-- Group 2: Projectile Specs (Speed, Tracking, Hitpoints, Accuracy, Turn rate) -->
+                    {#if (weaponView.speed || weaponView.tracking || weaponView.hitpoints || weaponView.accuracy || weaponView.turn) && !weaponView.noStandardData}
+                      {#if weaponView.speed}
+                        <li>Speed<span>{weaponView.speed}</span></li>
+                      {/if}
+                      {#if weaponView.tracking}
+                        <li>Tracking<span>{weaponView.tracking}</span></li>
+                      {/if}
+                      {#if weaponView.hitpoints}
+                        <li>Hitpoints<span>{weaponView.hitpoints}</span></li>
+                      {/if}
+                      {#if weaponView.accuracy}
+                        <li>Accuracy<span>{weaponView.accuracy}</span></li>
+                      {/if}
+                      {#if weaponView.turn}
+                        <li>Turn rate<span>{weaponView.turn}</span></li>
+                      {/if}
+                      <li>&nbsp;</li>
                     {/if}
-                    <li>Turn rate<span>{weaponView.turn}</span></li>
-                    <li>Accuracy<span>{weaponView.accuracy}</span></li>
-                    <li> </li>
-                    <li>
-                      Seconds / reload<span>{weaponView.secondsReload}</span>
-                    </li>
+
+                    <!-- Group 3: Ammo & Reload Stats -->
                     {#if weaponView.maxAmmo}
                       <li>Max ammo<span>{weaponView.maxAmmo}</span></li>
-                      <li>Reload size<span>{weaponView.reloadSize}</span></li>
+                      {#if weaponView.secondsReload}
+                        <li>
+                          Seconds / reload<span>{weaponView.secondsReload}</span
+                          >
+                        </li>
+                      {/if}
+                      {#if weaponView.reloadSize}
+                        <li>Reload size<span>{weaponView.reloadSize}</span></li>
+                      {/if}
+                      <li>&nbsp;</li>
                     {/if}
-                    <li>
-                      Refire delay (seconds)<span>{weaponView.refireDelay}</span
-                      >
-                    </li>
+
+                    <!-- Group 4: Burst & Refire Specs -->
+                    {#if weaponView.isBurst || !weaponView.isBeam}
+                      {#if weaponView.burstSize && Number(weaponView.burstSize) > 1}
+                        <li>
+                          Burst Size<span>{weaponView.burstSize}</span>
+                        </li>
+                      {/if}
+                      {#if weaponView.isBurst || !weaponView.isBeam}
+                        <li>
+                          Refire delay (seconds)<span
+                            >{weaponView.refireDelay}</span
+                          >
+                        </li>
+                      {/if}
+                    {/if}
                   </ul>
                 </div>
               </div>
             </div>
-            <div class="d-block mt-4">
-              {@html weaponView.customAncillary}
-            </div>
+            {#if weaponView.customAncillary}
+              <div class="d-block mt-0">
+                {@html weaponView.customAncillary}
+              </div>
+            {/if}
           </div>
         </div>
       </div>
     </div>
   {/if}
 </WrapperView>
+
+<style>
+  .weapon-lore {
+    color: white;
+    text-shadow: none;
+    width: 100%;
+    border: 1px solid #15414d;
+    padding: 8px;
+    box-sizing: border-box;
+    font-size: 12px;
+  }
+
+  .weapon-stats ul span:not([data-no-color]) {
+    float: right;
+    color: #e0ffef;
+    text-shadow: none;
+  }
+
+  .view-weapon-img-container {
+    margin: auto;
+  }
+
+  .view-weapon-img-container img {
+    max-width: 48px;
+    max-height: 48px;
+  }
+</style>

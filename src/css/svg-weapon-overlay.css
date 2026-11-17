@@ -1,0 +1,42 @@
+  .svg-weapon-overlay {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    width: 64px;
+    height: 64px;
+    align-content: center;
+    flex-direction: column;
+  }
+
+  .svg-weapon-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: 100%;
+    pointer-events: none;
+    z-index: 0;
+    background-repeat: no-repeat;
+    background-position: center center;
+  }
+
+  .svg-weapon-overlay div {
+    transform: rotateZ(45deg);
+  }
+
+  .svg-weapon-overlay div img.weapon-layer {
+    margin: auto;
+    position: relative;
+    z-index: 20;
+  }
+
+  .svg-weapon-overlay div img.projectile-layer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* 1. Center in container -> 2. Translate to barrel offset -> 3. Rotate */
+    transform: translate(-50%, -50%) translate(var(--barrel-x), var(--barrel-y)) rotate(var(--angle));
+    /* Matches the missile JSON "center": [4, 8] for an 8x16 sprite */
+    pointer-events: none;
+    z-index: 10;
+  }

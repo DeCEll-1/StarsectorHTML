@@ -1,20 +1,13 @@
-param (
-    [Parameter(Mandatory = $true)][string]$root
-) # use like \.cleaner.ps1 .
-# do not, under no circumstances, run this on another folder than 
-# \Resources\GameSources\mods
-# it can and WİLL delete random files
+Set-Location $PSScriptRoot
 
-if (-not (Test-Path -LiteralPath $root)) {
-    Write-Error "Root directory does not exist: $root"
-    exit
-}
+$root = $PSScriptRoot
 
 $whitelist = @(
     # graphics
     "*\graphics*\ships\*",
     "*\graphics*\hullmods\*",
     "*\graphics*\weapons\*",
+    "*\graphics*\missiles\*",
     
     # file extensions
     "*.skin",

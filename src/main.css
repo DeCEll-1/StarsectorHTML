@@ -94,7 +94,7 @@ ul {
     border-image-slice: 32 fill;
     border-image-repeat: repeat;
 
-    background-image: repeating-linear-gradient(0deg, var(--ui-scanline-bg) 0px 1px, var(--ui-scanline-fg) 2px 4px);
+    /* background-image: repeating-linear-gradient(0deg, var(--ui-scanline-bg) 0px 1px, var(--ui-scanline-fg) 2px 4px); */
 }
 
 /* Removes the left border and turns the top-left/bottom-left into flat edges */

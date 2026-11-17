@@ -19,5 +19,6 @@ declare global {
         variants               : Variant[];
         sprites                : Sprite[];
         spritesMap             : Map<string, ModInfo[]>;
+        barrelRenderingData    : Map<string, BarrelRenderingData[]>;
     }
 }

@@ -4,7 +4,7 @@
 -->
 
 <script lang="ts">
-    import { resolve_mod_icon, resolve_mod_image_path } from "../lib/Utils";
+    import { resolve_mod_icon } from "../lib/Utils";
     import "../css/element-list.css"
 
 

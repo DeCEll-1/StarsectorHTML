@@ -1,0 +1,44 @@
+.lore {
+  color: white;
+  text-shadow: none;
+  width: 100%;
+  border: 1px solid #15414d;
+  padding: 8px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+.lore div:nth-child(2) {
+  height: 80%;
+  padding-top: 2px;
+}
+
+.lore div:nth-child(2)::after,
+.lore div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  /* so it doesnt touch the scroll bar */
+  width: 99%;
+  background-color: var(--ui-blue-dark);
+  opacity: 0.5;
+  transition:
+    background-color 0.5s ease,
+    opacity 0.5s ease;
+}
+
+.lore:has(div:nth-child(2):hover) div:nth-child(2)::after,
+.lore:has(div:nth-child(2):hover) div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  opacity: 0.8;
+  background-color: var(--ui-blue-dark-light);
+}
+
+.lore div:nth-child(2)::after {
+  bottom: 0;
+}
+
+.lore p {
+  margin-bottom: 0px;
+}

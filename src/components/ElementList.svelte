@@ -13,7 +13,7 @@
   import {
     firstNonEmpty,
     getSearchBarPlaceholder,
-    resolve_mod_image_path,
+    resolveModImagePath,
   } from "../lib/Utils";
   import { ViewStateFactory, ViewType, type ViewState } from "../lib/Viewtypes";
   import "../css/element-list.css";
@@ -25,6 +25,7 @@
   import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
   import { navState } from "../lib/Navigation.svelte";
   import { getWeaponCandidates } from "../lib/Views/WeaponViewUtils";
+  import { gameData, getBarrelRenderingData } from "../lib/GameData";
 
   let {
     selectedMod,
@@ -68,25 +69,23 @@
   //#endregion
 
   type ListElement = {
-    iconClass: string | undefined;
+    iconClass?: string;
+    imageClass?: string;
     icon: string;
     name: string;
     id: string;
-    data: any;
-    subtitle: string | undefined;
-    onClick: (() => void) | undefined;
+    data?: any;
+    subtitle?: string;
+    onClick?: () => void;
   };
 
   const ListGenerator = {
     [ViewType.None]: (modId: string): ListElement[] => {
       return [
         {
-          iconClass: undefined,
           icon: CODEX_ICON_SHIPS,
           name: "Ships",
-          subtitle: undefined,
           id: "Ships",
-          data: undefined,
           onClick: () => {
             const candidates = getShipCandidates(filter, modId, true);
             if (candidates?.length) {
@@ -101,12 +100,9 @@
           },
         },
         {
-          iconClass: undefined,
           icon: CODEX_ICON_STATIONS,
           name: "Stations",
-          subtitle: undefined,
           id: "Stations",
-          data: undefined,
           onClick: () => {
             const candidates = getShipCandidates(filter, modId, true, true);
             if (candidates?.length) {
@@ -121,12 +117,9 @@
           },
         },
         {
-          iconClass: undefined,
           icon: CODEX_ICON_WEAPONS,
           name: "Weapons",
-          subtitle: undefined,
           id: "Weapons",
-          data: undefined,
           onClick: () => {
             const candidates = getWeaponCandidates(filter, modId, true);
             if (candidates?.length) {
@@ -158,7 +151,6 @@
         }
 
         return {
-          iconClass: undefined,
           icon: spritePath,
           name: hullName,
           id: `${id}`,
@@ -188,7 +180,6 @@
         }
 
         return {
-          iconClass: undefined,
           icon: spritePath,
           name: hullName,
           id: `${id}`,
@@ -219,6 +210,7 @@
         iconClass += `${firstNonEmpty(s.weapon?.mountTypeOverride, s.weapon.type)[0].toUpperCase() + "_" + s.weapon.size[0].toUpperCase()}`;
 
         return {
+          imageClass: "weapon-layer",
           iconClass: iconClass,
           icon: spritePath,
           name: weaponName,
@@ -295,7 +287,13 @@
         matchedIndex = elements.findIndex(isNthMatch);
       }
 
-      navState.getSelectionMethodByViewType()[selectedView.type]?.(elements[matchedIndex].id, selectedMod.id);
+      if (matchedIndex == -1) {
+        return;
+      }
+
+      navState
+        .getSelectionMethodByViewType()
+        [selectedView.type]?.(elements[matchedIndex].id, selectedMod.id);
       const elementButtons = list?.querySelectorAll("li button");
       // we +1 here because ... exists
       const targetButton = elementButtons?.[
@@ -370,12 +368,29 @@
             onclick={item.onClick}
           >
             <div class={item.iconClass ?? ""}>
-              <img
-                src={selectedView.type == ViewType.None
-                  ? item.icon
-                  : resolve_mod_image_path(item.icon, selectedMod)}
-                alt={item.name}
-              />
+              <div>
+                <img
+                  src={selectedView.type == ViewType.None
+                    ? item.icon
+                    : resolveModImagePath(item.icon, selectedMod)}
+                  alt={item.name}
+                  class={item.imageClass ?? ""}
+                />
+                {#if selectedView.type == ViewType.Weapon}
+                  {#each gameData.barrelRenderingData.get(item.id) as barrel}
+                    <img
+                      class="projectile-layer"
+                      src={barrel.image}
+                      style="
+                        --barrel-x: {barrel.xOffset}px;
+                        --barrel-y: {-barrel.yOffset}px;
+                        --angle: {barrel.angleOffset}deg;
+                      "
+                      alt="Projectile"
+                    />
+                  {/each}
+                {/if}
+              </div>
             </div>
             <div>
               <div>{item.name}</div>
@@ -418,6 +433,9 @@
 
 <style>
   @import "../css/mounts.css";
+  @import "../css/lore.css";
+  @import "../css/class-n-price.css";
+  @import "../css/svg-weapon-overlay.css";
 
   .element-list {
     z-index: 200;
@@ -483,34 +501,6 @@
     top: -20px;
     left: 0px;
     width: 100%;
-  }
-
-  /* #endregion */
-
-  /* #region weapons */
-
-  :global(.svg-weapon-overlay) {
-    position: relative;
-    background-size: cover;
-    background-position: center;
-    overflow: hidden;
-    align-content: center;
-    flex-direction: column;
-  }
-
-  :global(.svg-weapon-overlay)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-size: 100%;
-    pointer-events: none;
-    z-index: 0;
-    background-repeat: no-repeat;
-    background-position: center center;
-  }
-
-  :global(.svg-weapon-overlay) img {
-    transform: rotateZ(45deg);
   }
 
   /* #endregion */

@@ -23,7 +23,7 @@ declare global {
         tier: string;
         "damage/second": number;
         "damage/shot": number;
-        emp: string;
+        emp: number;
         impact: string;
         "turn rate": string;
         OPs: string;
