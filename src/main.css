@@ -94,6 +94,7 @@ ul {
     border-image-slice: 32 fill;
     border-image-repeat: repeat;
 
+    background-color: transparent;
     /* background-image: repeating-linear-gradient(0deg, var(--ui-scanline-bg) 0px 1px, var(--ui-scanline-fg) 2px 4px); */
 }
 
@@ -132,7 +133,7 @@ ul {
 /* #endregion */
 
 .element-highlight {
-    background-color: var(--ui-blue-dark-light) !important;
+    background: linear-gradient(to right, transparent, var(--ui-blue-dark-light)) !important;
 }
 
 /* #region listslop */
@@ -197,7 +198,7 @@ button:focus-visible {
     initial-value: 0.4s;
 }
 
-*{
+* {
     scroll-behavior: smooth !important;
 }
 

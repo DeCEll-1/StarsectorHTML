@@ -17,6 +17,8 @@
     getWeaponMounts,
   } from "../../lib/Views/ShipViewUtils";
   import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
+    import ShareButton from "../ShareButton.svelte";
+    import { navState } from "../../lib/Navigation.svelte";
 
   let {
     csv,
@@ -121,13 +123,6 @@
     };
   });
   $inspect(shipView);
-
-  function copyLink() {
-    copied = true;
-    setInterval(() => {
-      copied = false;
-    }, 2500);
-  }
 </script>
 
 <WrapperView {headerText}>
@@ -348,7 +343,9 @@
           />
         </div>
 
-        <button
+        <ShareButton class=pos-top-left/>
+
+        <!-- <button
           class="share codex-border p-0"
           onclick={copyLink}
           aria-label="Share link"
@@ -358,10 +355,11 @@
           {:else}
             <img src="Images/Icons/share.png" alt="" width="16" height="16" />
           {/if}
-        </button>
+        </button> -->
       </div>
     </div>
 
+    {#if !navState.noDescription}
     <div class="lower-content d-block">
       <div
         class="lore me-1"
@@ -398,6 +396,7 @@
         </p>
       </div>
     </div>
+    {/if}
   </div>
 </WrapperView>
 
@@ -452,12 +451,6 @@
   .image-container {
     position: relative;
     width: 30%;
-  }
-
-  .image-container .share {
-    position: absolute;
-    top: 0;
-    left: 0;
   }
 
   .image-container img {

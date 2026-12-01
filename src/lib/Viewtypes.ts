@@ -62,5 +62,4 @@ export const ViewStateFactory = {
       };
     },
   weaponn: { type: ViewType.Weapon } as ViewState,
-
 };

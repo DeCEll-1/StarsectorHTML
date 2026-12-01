@@ -140,6 +140,7 @@ function getSpread(maxSpread: number) {
 export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
   const isBeam = csv["beam speed"] != "" && Number(csv["beam speed"]) != 0;
   let isReloading = Number(csv["ammo/sec"]) > 0;
+  const usesAmmo = csv.ammo.trim() != "";
   // @ts-ignore
   let isBurst = (csv["burst delay"].trim() !== "");
   const chargeTime = Number(csv.chargedown) + Number(csv.chargeup);
@@ -157,6 +158,7 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
 
   let burstDps = undefined;
   let damageSecond = undefined;
+  let sustainedDps = undefined;
   let burstDamage = undefined;
 
   let burstFps = undefined;
@@ -164,12 +166,14 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
   let burstFlux = undefined;
   let fluxDamage = undefined;
 
+
   let burstEmpPs = undefined;
   let empPs = undefined;
   let burstEmp = undefined;
 
   const barrelCount = weapon.turretAngleOffsets.length;
 
+  const refireDelay = getWeaponRefineDelay(csv);
   if (isBeam) { // beam
     const cycleDur = Number(chargeUp + chargeDown + burstSize + burstDelay);
 
@@ -219,11 +223,21 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
       fluxDamage = flux * (chargeUp + burstSize) / burstDamage;
     }
 
+    sustainedDps = (usesAmmo && reloadSec > 0)
+      ? (damage * barrelCount) / (barrelCount / reloadSec) // === damage * reloadSec
+      : burstDps;
+
   } else { // projectile
     if (!isReloading) {
       burstDamage = (damage * barrelCount) * burstSize;
       burstDps = (damage * barrelCount) * Math.max(burstSize, 1) / (chargeUp + chargeDown + (burstDelay * (burstSize - 1)));
-      damageSecond = burstDps;
+
+      if (isBurst && burstDelay > 0) {
+        const extraDelay = burstDelay * (burstSize - 1);
+        damageSecond = (damage * burstSize) / (chargeUp + chargeDown + extraDelay);
+      } else {
+        damageSecond = burstDps;
+      }
 
       burstFlux = (flux * barrelCount) * burstSize;
       // burstFps = (flux * barrelCount) * Math.max(burstSize, 1) / (chargeUp + chargeDown + (burstDelay * (burstSize - 1)));
@@ -245,11 +259,15 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
       empPs = Math.min((emp * barrelCount) * reloadSec, (emp * barrelCount) * Math.max(burstSize, 1) / (chargeUp + chargeDown + (burstDelay * (burstSize - 1))));
     }
 
-    // Total Flux (var12) = (Charge Time * Energy Per Second) + (Energy Per Shot * Burst Size * Mode Multiplier)
-    const totalFlux = (chargeTime * csv["energy/second"]) + (csv["energy/shot"] * burstSize * barrelCount);
+    sustainedDps = (usesAmmo && reloadSec > 0)
+      ? burstDamage * reloadSec
+      : burstDps;
 
-    fluxDamage = totalFlux / Math.max(1.0, damage * burstSize);
+    const totalFlux =
+      (chargeTime * Number(csv["energy/second"] || 0)) +
+      (Number(csv["energy/shot"] || 0) * burstSize * barrelCount);
 
+    fluxDamage = totalFlux / Math.max(1.0, damage * barrelCount * burstSize);
   }
   fluxSecond = damageSecond * fluxDamage;
   burstFps = burstDps * fluxDamage;
@@ -273,6 +291,10 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
     if (cusPrim == "<span class='stat-yellow'></span>")
       customHtml = undefined;
     else customHtml = cusPrim;
+  }
+
+  if (customHtml !== undefined) {
+    customHtml = customHtml.replaceAll("\n", "<br>");
   }
 
   let statModifierSpecification = undefined;
@@ -320,17 +342,21 @@ export function getPrimary(csv: WeaponCSV, weapon: WeaponJson) {
   let range = csv.range;
   let hasEmp = Boolean(csv.emp);
   let op = csv.OPs;
-  const canSustain = burstDps == damageSecond;
+  const canSustain =
+    Math.abs((burstDps ?? 0) - (sustainedDps ?? 0)) > 1e-6;
 
   return {
     damage,
     burstDps,
-    damageSecondName: canSustain ? "Damage / second" : "Damage / second (sustained)",
+    damageSecondName: canSustain ? "Damage / second (sustained)"
+      : "Damage / second",
     damageSecond,
+    sustainedDps,
     burstDamage,
     flux,
     burstFps,
-    fluxSecondName: canSustain ? "Flux / second" : "Flux / second (sustained)",
+    fluxSecondName: canSustain ? "Flux / second (sustained)"
+      : "Flux / second",
     fluxSecond,
     burstFlux,
     fluxDamage,

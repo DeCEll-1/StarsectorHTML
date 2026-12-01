@@ -26,6 +26,7 @@
   } from "../../lib/Views/WeaponViewUtils";
   import WrapperView from "./WrapperView.svelte";
   import type { WeaponView } from "../../types/ViewTypes/WeaponView";
+  import { navState } from "../../lib/Navigation.svelte";
 
   let {
     csv,
@@ -156,50 +157,56 @@
   {#if weaponView}
     <div class="item-view">
       <div class="d-flex justify-space-between">
-        <div class="lore me-1 mt-2">
-          <div
-            class="class mb-2"
-            data-class-name={weaponView?.designType}
-            style="--data-class-color: {weaponView?.designColor};"
-          >
-            Design Type:&nbsp;
-          </div>
-          <OverlayScrollbarsComponent
-            class="description-scrollbar"
-            options={{
-              scrollbars: {
-                theme: "starsector-scrollbar-theme",
-                autoHide: "never",
-              },
-            }}
-          >
-            <p style="width: calc(100% - 8px)">
-              {#each weaponView?.description?.text1?.split("\n") as line, i}
-                {#if i > 0}
+        {#if !navState.noDescription}
+          <div class="lore me-1 mt-2">
+            <div
+              class="class mb-2"
+              data-class-name={weaponView?.designType}
+              style="--data-class-color: {weaponView?.designColor};"
+            >
+              Design Type:&nbsp;
+            </div>
+            <OverlayScrollbarsComponent
+              class="description-scrollbar"
+              options={{
+                scrollbars: {
+                  theme: "starsector-scrollbar-theme",
+                  autoHide: "never",
+                },
+              }}
+            >
+              <p style="width: calc(100% - 8px)">
+                {#each weaponView?.description?.text1?.split("\n") as line, i}
+                  {#if i > 0}
+                    <br />
+                  {/if}
+                  {line}
+                {/each}
+                {#if weaponView?.description?.text2}
+                  <!-- svelte-ignore node_invalid_placement_ssr -->
+                  <div class="class mt-2 float-end" style="font-size:10px;">
+                    {weaponView?.description?.text2}
+                  </div>
                   <br />
                 {/if}
-                {line}
-              {/each}
-              {#if weaponView?.description?.text2}
-                <!-- svelte-ignore node_invalid_placement_ssr -->
-                <div class="class mt-2 float-end" style="font-size:10px;">
-                  {weaponView?.description?.text2}
-                </div>
-                <br />
-              {/if}
+              </p>
+            </OverlayScrollbarsComponent>
+            <br />
+            <p class="mb-0 price" data-price={weaponView?.price}>
+              Base value: &nbsp;
             </p>
-          </OverlayScrollbarsComponent>
-          <br />
-          <p class="mb-0 price" data-price={weaponView?.price}>
-            Base value: &nbsp;
-          </p>
-        </div>
-
-        <div style="width: 39%; flex-shrink: 0;" class="me-1 mt-2">
+          </div>
+        {/if}
+        <div
+          style="width: {navState.noDescription
+            ? '100'
+            : '39'}%; flex-shrink: 0;"
+          class="me-1 mt-2"
+        >
           <div class="header">Primary data</div>
           <div>
             <div class="d-flex justify-space-between">
-              <div class="view-weapon-img-container center">
+              <div class="view-weapon-img-container center mt-2">
                 <div
                   class="svg-weapon-overlay {weaponView.mountClass}"
                   style="margin: auto"
@@ -266,7 +273,7 @@
                       {#if weaponView.damageSecond && !weaponView.noDPSInTooltip}
                         <li>
                           {weaponView.damageSecondName}<span>
-                            {#if !weaponView.canSustain}
+                            {#if weaponView.canSustain}
                               {weaponView.burstDps} ({weaponView.damageSecond})
                             {:else}
                               {weaponView.damageSecond}
@@ -289,7 +296,7 @@
                       {#if !weaponView.noDPSInTooltip}
                         <li>
                           {weaponView.fluxSecondName}<span>
-                            {#if !weaponView.canSustain}
+                            {#if weaponView.canSustain}
                               {weaponView.burstFps} ({weaponView.fluxSecond})
                             {:else}
                               {weaponView.fluxSecond}
@@ -328,7 +335,7 @@
             </div>
 
             {#if weaponView.customPrimary}
-              <div class="d-block mt-1">
+              <div class="d-block mt-1 custom-text">
                 {@html weaponView.customPrimary}
               </div>
             {/if}
@@ -456,5 +463,23 @@
   .view-weapon-img-container img {
     max-width: 48px;
     max-height: 48px;
+  }
+
+  :global(.custom-text br) {
+    display: block;
+    margin-top: 0.25em;
+    height: 0;
+  }
+
+  li:has(span):nth-of-type(odd) {
+    background-color: #000000;
+  }
+
+  li:has(span):nth-of-type(even) {
+    background-color: #000000;
+  }
+
+  li:has(span) {
+    border-bottom: solid 1px var(--ui-scanline-fg);
   }
 </style>

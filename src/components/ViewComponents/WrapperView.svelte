@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { navState } from "../../lib/Navigation.svelte";
 
   let {
     headerText,
@@ -7,9 +8,14 @@
   }: { headerText: string | undefined; children?: Snippet } = $props();
 </script>
 
-<div class="codex-border codex-border-open-left" style="max-height: 100vh;">
-  <div class="header zaza-spacing">{headerText ?? "undefined"}</div>
-  <div class="zaza-spacing">
+<div
+  class="codex-border codex-border{navState.viewOnly ? '' : '-open-left'}"
+  style="max-height: 100vh;"
+>
+  <div class:zaza-spacing={!navState.viewOnly} class="header">
+    {headerText ?? "undefined"}
+  </div>
+  <div class:zaza-spacing={!navState.viewOnly}>
     {@render children?.()}
   </div>
 </div>

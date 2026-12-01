@@ -1,3 +1,5 @@
+Set-Location $PSScriptRoot
+
 Clear-Content -Path "./meta.txt"
 
 foreach ($dir in Get-ChildItem -Directory) {

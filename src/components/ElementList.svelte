@@ -55,15 +55,17 @@
   //#region selections
 
   const selectShip = (csv: ShipCSV, ship?: ShipJSON, skin?: Skin) => {
-    selectedView = ViewStateFactory.ship(csv, ship, skin);
+    const shipId = skin ? skin.skinHullId : csv.id;
+    navState.selectShipById(shipId, navState.selectedMod.id);
   };
 
   const selectStation = (csv: ShipCSV, ship?: ShipJSON, skin?: Skin) => {
-    selectedView = ViewStateFactory.station(csv, ship, skin);
+    const stationId = skin ? skin.skinHullId : csv.id;
+    navState.selectShipById(stationId, navState.selectedMod.id);
   };
 
   const selectWeapon = (csv: WeaponCSV, weapon: WeaponJson) => {
-    selectedView = ViewStateFactory.weapon(csv, weapon);
+    navState.selectWeaponByID(csv.id, navState.selectedMod.id);
   };
 
   //#endregion
