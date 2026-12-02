@@ -1,0 +1,10 @@
+D:\Github\StarsectorHTML\public\GameSources\mods\ArthrsShipsNShit
+D:\Github\StarsectorHTML\public\GameSources\mods\Nes's SAW
+D:\Github\StarsectorHTML\public\GameSources\mods\random weapon collection
+D:\Github\StarsectorHTML\public\GameSources\mods\Secrets of the Frontier 0.15.1
+D:\Github\StarsectorHTML\public\GameSources\mods\Ship and Weapon Pack
+D:\Github\StarsectorHTML\public\GameSources\mods\starsector-core
+D:\Github\StarsectorHTML\public\GameSources\mods\Strike Craft Expansion
+D:\Github\StarsectorHTML\public\GameSources\mods\Survey Corps
+D:\Github\StarsectorHTML\public\GameSources\mods\VayraMerged
+D:\Github\StarsectorHTML\public\GameSources\mods\Wondrous-Weapons

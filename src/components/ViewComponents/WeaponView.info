@@ -1,0 +1,52 @@
+damage can be set to show up as soft with a certaint ag
+                                        
+customPrimaryHL
+specifies what to color in yellow in customPrimary, seperated using " | "s
+
+customAncillaryHL
+specifies what to color in yellow in customAncillary, seperated using " | "s
+
+for both of these you can use both %s (will replace %s with the order in *HL)
+and
+the name of the thing to replace
+so if theres SYNERGY in *HL you can just write SYNERGY in * and itll paint it yellow
+
+
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+"primaryRoleStr"       : Primary role                   : *shouldnt* be ""                                                                 : 
+$mountType             : figure out from weapon         :                                                                                  : 
+OPs                    : ordnance points                :                                                                                  : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+range                  : Range                          :                                                                                  : 
+"damage/shot"          : Damage                         : not displayed if ""                                                              : 
+"damage/second"        : Damage / second                : noDPSInTooltip makes it not display this if its anything else than ""            : 
+emp                    : EMP damage                     :                                                                                  : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+"energy/second"        : Flux / second                  : not displayed if ""                                                              : 
+"energy/shot"          : Flux / shot                    : not displayed if ""                                                              : 
+HHHHHHHHHHHHHHHHHHHHHH : Flux / non-EMP damage          : calculate this somehow                                                           : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+customPrimary          : lower text of the upper part   : calculate with customPrimaryHL                                                   : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+type                   : Damage type                    : HIGH_EXPLOSIVE_KINETIC_ENERGY_FRAGMENTATION_OTHER other displays "Other (beam)"  : 
+trackingStr            : Tracking                       : "Perfect" if ""                                                                  : 
+turnRateStr            : Turn rate                      : "Can't turn" if ""                                                               : 
+speedStr               : Speed                          : not displayed if ""                                                              : 
+accuracyStr            : Accuracy                       :                                                                                  : 
+"ammo/sec"             : Seconds / reload               : calculate this to display seconds per reload instead of ammo per second          : 
+ammo                   : Max ammo                       :                                                                                  : 
+"reload size"          : Reload size                    : not displayed if ""                                                              : 
+HHHHHHHHHHHHHHHHHHHHHH : Refine delay (seconds)         : min(chargeup + (burst size * burst delay) + chargedown, 0.05)                    : 
+customAncillary        : lower text of the lower part   : calculated with customAncillaryHL                                                : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 
+"turn rate"            : these arent displayed on codex :                                                                                  : 
+"spread/shot"          : these arent displayed on codex :                                                                                  : 
+"spread decay/sec"     : these arent displayed on codex :                                                                                  : 
+"min spread"           : these arent displayed on codex :                                                                                  : 
+"max spread"           : these arent displayed on codex :                                                                                  : 
+"for weapon tooltip>>" : these arent displayed on codex : doesnt seem to have an use                                                       : 
+chargeup               : these arent displayed on codex : how long it takes a weapon to start firing after the command to fire is given    : 
+chargedown             : these arent displayed on codex : how long it takes a weapon to cool down after firing a burst                     : 
+"burst size"           : these arent displayed on codex :                                                                                  : 
+"burst delay"          : these arent displayed on codex : delay between shots in burst                                                     : 
+---------------------- : ------------------------------ : -------------------------------------------------------------------------------- : 

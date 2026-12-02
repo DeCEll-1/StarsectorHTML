@@ -1,0 +1,17 @@
+.class::after {
+  content: attr(data-class-name);
+  color: var(--data-class-color);
+  text-shadow: var(--brighten-dark-text) !important;
+}
+
+.class,
+.price {
+  color: #767676;
+  text-shadow: var(--brighten-dark-text) !important;
+}
+
+.price::after {
+  content: attr(data-price);
+  color: #ffdd00;
+  text-shadow: none !important;
+}

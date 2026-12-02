@@ -1,0 +1,28 @@
+{
+  "name": "starsectorhtml",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build_test": "vite build && powershell -NoProfile -Command \"Copy-Item -Path 'dist/index.html' -Destination 'dist/404.html' -Force; New-Item -ItemType Directory -Path 'dist/StarsectorHTML' -Force | Out-Null; Get-ChildItem -Path 'dist' -Exclude 'StarsectorHTML', 'index.html', '404.html' | Move-Item -Destination 'dist/StarsectorHTML' -Force\"",
+    "build": "vite build && powershell -NoProfile -Command \"Copy-Item -Path 'dist/index.html' -Destination 'dist/404.html' -Force;",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/node": "^24.13.3",
+    "svelte": "^5.57.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.8",
+    "linq": "^4.0.3",
+    "overlayscrollbars": "^2.16.0",
+    "overlayscrollbars-svelte": "^0.5.5"
+  }
+}
