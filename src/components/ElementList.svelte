@@ -308,14 +308,25 @@
     }
   }
 
-  $effect(() => {
-    // Track both the newly created list and the active selection
-    const currentElements = elements;
-    const activeId = selectedItemId;
+  let previousFocusedId: string = "";
 
-    if (!currentElements.length || !activeId) return;
+  $effect(() => {
+    const activeId = selectedItemId;
+    const viewType = selectedView.type;
+
+    if (!activeId || viewType === ViewType.None) {
+      previousFocusedId = "";
+      return;
+    }
+
+    if (activeId === previousFocusedId) return;
+    previousFocusedId = activeId;
+
+    if (document.activeElement === searchInput) return;
 
     tick().then(() => {
+      if (document.activeElement === searchInput) return;
+
       const target = list?.querySelector(
         "button.element-highlight",
       ) as HTMLButtonElement | null;
