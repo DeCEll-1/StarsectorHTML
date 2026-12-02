@@ -340,7 +340,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div
-  class="element-list d-flex codex-border codex-border-open-right vh-100"
+  class="element-list d-flex codex-border codex-border-open-x vh-100"
   // bind:this={listContainer}
 >
   <div class="header">
@@ -361,14 +361,20 @@
 
   <OverlayScrollbarsComponent
     options={{
+      overflow: {
+        x: "hidden",
+        y: "scroll",
+      },
       scrollbars: {
         theme: "starsector-scrollbar-theme",
+        visibility: "visible",
+        autoHide: "never",
         dragScroll: true,
         clickScroll: true,
         pointers: ["mouse", "touch", "pen"],
-        autoHide: "never",
       },
     }}
+    style="height: 100%;"
     // bind:this={overlayScrollbarsComponent}
   >
     <ul tabindex="-1" bind:this={list}>

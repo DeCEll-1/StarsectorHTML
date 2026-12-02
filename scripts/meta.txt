@@ -1,4 +1,5 @@
 D:\Github\StarsectorHTML\public\GameSources\mods\ArthrsShipsNShit
+D:\Github\StarsectorHTML\public\GameSources\mods\Carter's Freetraders
 D:\Github\StarsectorHTML\public\GameSources\mods\Nes's SAW
 D:\Github\StarsectorHTML\public\GameSources\mods\random weapon collection
 D:\Github\StarsectorHTML\public\GameSources\mods\Secrets of the Frontier 0.15.1
