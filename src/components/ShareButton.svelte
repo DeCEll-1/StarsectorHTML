@@ -8,6 +8,7 @@
     label?: string;
     copiedLabel?: string;
     class?: string;
+    style?: string;
     onCopy?: (value: string) => void;
   }
 
@@ -16,6 +17,7 @@
     label = "Share link",
     copiedLabel = "Link copied",
     class: className = "",
+    style = "",
     onCopy,
   }: Props = $props();
 
@@ -49,6 +51,7 @@
   <button
     type="button"
     class="share codex-border p-0 {className}"
+    style={style || undefined}
     onclick={copyLink}
     aria-label={copied ? copiedLabel : label}
   >
@@ -63,6 +66,7 @@
 <style>
   .share {
     background-color: transparent !important;
+    z-index: 999;
     /* transition: background-color 0.4s ease; */
   }
   .pos-top-left {

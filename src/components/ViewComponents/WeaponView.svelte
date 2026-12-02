@@ -27,6 +27,7 @@
   import WrapperView from "./WrapperView.svelte";
   import type { WeaponView } from "../../types/ViewTypes/WeaponView";
   import { navState } from "../../lib/Navigation.svelte";
+  import ShareButton from "../ShareButton.svelte";
 
   let {
     csv,
@@ -210,6 +211,7 @@
           <div>
             <div class="d-flex justify-space-between">
               <div class="view-weapon-img-container center mt-2">
+                <ShareButton class="pos-bottom-center" style="margin-bottom: -50px;"/>
                 <div
                   class="svg-weapon-overlay {weaponView.mountClass}"
                   style="margin: auto"
@@ -462,6 +464,7 @@
   }
 
   .view-weapon-img-container {
+    position: relative;
     margin: auto;
   }
 
