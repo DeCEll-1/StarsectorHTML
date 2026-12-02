@@ -150,7 +150,10 @@
       customAncillary: ancillary.customHtml,
     };
   });
-  $inspect(weaponView);
+  $inspect(weaponView).with((type, value) => {
+    // @ts-ignore
+    window.lastView = value;
+  });
 </script>
 
 <WrapperView {headerText}>
@@ -213,14 +216,14 @@
                 >
                   <div>
                     <img
-                      class="d-flex weapon-layer"
+                      class="d-flex weapon-layer must-load"
                       alt={headerText}
                       src={weaponView.imageSource}
                     />
                     {#if weaponView.barrelRenderingDatas}
                       {#each weaponView.barrelRenderingDatas as barrel}
                         <img
-                          class="projectile-layer"
+                          class="projectile-layer must-load"
                           src={barrel.image}
                           style="
                         --barrel-x: {barrel.xOffset}px;
@@ -311,9 +314,9 @@
                         <li>
                           {weaponView.hasEmp
                             ? "Flux / non-EMP damage"
-                            : "Flux / damage"}<span
-                            >{Number(weaponView.fluxDamage)}</span
-                          >
+                            : "Flux / damage"}<span>
+                            {Number(weaponView.fluxDamage)}
+                          </span>
                         </li>
                       {/if}
                     {/if}
@@ -324,9 +327,9 @@
                         <li>&nbsp;</li>
                       {/if}
                       <li>
-                        <span class="stat-yellow me-0" style="float:right"
-                          >{weaponView.noRechargeAmmoDisplay}</span
-                        >
+                        <span class="stat-yellow me-0" style="float:right">
+                          {weaponView.noRechargeAmmoDisplay}
+                        </span>
                       </li>
                     {/if}
                   </ul>
@@ -349,6 +352,7 @@
                   src={weaponView.typeImageSrc}
                   style="width: 80px; height: 80px; max-width: 72px; max-height: 72px;"
                   alt=""
+                  class="must-load"
                 />
               </div>
               <div style="width: 75%;" class="pt-1 ms-2">
@@ -357,17 +361,17 @@
                     <!-- Group 1: Damage Type & Flavor -->
                     {#if !weaponView.noStandardData}
                       <li>
-                        Damage Type<span
-                          >{weaponView.damageType}{#if weaponView.isBeam}&nbsp;(Beam){/if}</span
-                        >
+                        Damage Type<span>
+                          {weaponView.damageType}{#if weaponView.isBeam}&nbsp;(Beam){/if}
+                        </span>
                       </li>
                       {#if weaponView.damageTypeFlavor}
                         <li>
-                          &nbsp;<span
-                            >{weaponView.damageTypeFlavor}{#if weaponView.csv.tags.includes("damage_soft_flux")}&nbsp;(no
+                          &nbsp;<span>
+                            {weaponView.damageTypeFlavor}{#if weaponView.csv.tags.includes("damage_soft_flux")}&nbsp;(no
                               hard flux)
-                            {/if}</span
-                          >
+                            {/if}
+                          </span>
                         </li>
                       {/if}
                       <li>&nbsp;</li>
@@ -398,8 +402,9 @@
                       <li>Max ammo<span>{weaponView.maxAmmo}</span></li>
                       {#if weaponView.secondsReload}
                         <li>
-                          Seconds / reload<span>{weaponView.secondsReload}</span
-                          >
+                          Seconds / reload<span>
+                            {weaponView.secondsReload}
+                          </span>
                         </li>
                       {/if}
                       {#if weaponView.reloadSize}
@@ -417,9 +422,9 @@
                       {/if}
                       {#if weaponView.isBurst || !weaponView.isBeam}
                         <li>
-                          Refire delay (seconds)<span
-                            >{weaponView.refireDelay}</span
-                          >
+                          Refire delay (seconds)<span>
+                            {weaponView.refireDelay}
+                          </span>
                         </li>
                       {/if}
                     {/if}

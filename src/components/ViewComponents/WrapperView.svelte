@@ -9,7 +9,7 @@
 </script>
 
 <div
-  class="codex-border codex-border{navState.viewOnly ? '' : '-open-left'}"
+  class="codex-border {navState.viewOnly ? '' : 'codex-border-open-left'}"
   style="max-height: 100vh;"
 >
   <div class:zaza-spacing={!navState.viewOnly} class="header">

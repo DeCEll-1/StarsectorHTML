@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Enumerable from "linq";
   import { gameData } from "../../lib/GameData";
   import {
     capitalize,
@@ -17,8 +16,8 @@
     getWeaponMounts,
   } from "../../lib/Views/ShipViewUtils";
   import { OverlayScrollbarsComponent } from "overlayscrollbars-svelte";
-    import ShareButton from "../ShareButton.svelte";
-    import { navState } from "../../lib/Navigation.svelte";
+  import ShareButton from "../ShareButton.svelte";
+  import { navState } from "../../lib/Navigation.svelte";
 
   let {
     csv,
@@ -122,11 +121,14 @@
       image: imagePath,
     };
   });
-  $inspect(shipView);
+  $inspect(shipView).with((type, value) => {
+    // @ts-ignore
+    window.lastView = value;
+  });
 </script>
 
 <WrapperView {headerText}>
-  <div class="item-view-content">
+  <div class="item-view">
     <div
       class="d-flex mb-4 justify-space-around align-stretch"
       bind:clientHeight={upperSectionHeight}
@@ -157,14 +159,15 @@
                 </li>
                 <li>
                   Peak performance (sec)
-                  <span class="stat-white">{shipView?.peakPerformanceTime}</span
-                  >
+                  <span class="stat-white">
+                    {shipView?.peakPerformanceTime}
+                  </span>
                 </li>
                 <li>
                   Crew complement
-                  <span class="stat-crew"
-                    >{shipView?.crewMin} / {shipView?.crewMax}</span
-                  >
+                  <span class="stat-crew">
+                    {shipView?.crewMin} / {shipView?.crewMax}
+                  </span>
                 </li>
                 <li>&nbsp;</li>
                 <li>
@@ -340,10 +343,11 @@
             src={shipView?.image}
             alt={shipView?.image}
             style="max-height: {statsHeight}px;"
+            class="must-load"
           />
         </div>
 
-        <ShareButton class=pos-top-left/>
+        <ShareButton class="pos-top-left" />
 
         <!-- <button
           class="share codex-border p-0"
@@ -360,42 +364,42 @@
     </div>
 
     {#if !navState.noDescription}
-    <div class="lower-content d-block">
-      <div
-        class="lore me-1"
-        style:height={`calc(100vh - (${upperSectionHeight}px + 57px))`}
-      >
+      <div class="lower-content d-block">
         <div
-          class="class mb-2"
-          data-class-name={shipView?.designType}
-          style="--data-class-color: {shipView?.designColor};"
+          class="lore me-1"
+          style:height={`calc(100vh - (${upperSectionHeight}px + 57px))`}
         >
-          Design Type:&nbsp;
-        </div>
-        <OverlayScrollbarsComponent
-          class="description-scrollbar"
-          options={{
-            scrollbars: {
-              theme: "starsector-scrollbar-theme",
-              autoHide: "never",
-            },
-          }}
-        >
-          <p style="width: calc(100% - 8px)">
-            {#each shipView?.description as line, i}
-              {#if i > 0}
-                <br />
-              {/if}
-              {line}
-            {/each}
+          <div
+            class="class mb-2"
+            data-class-name={shipView?.designType}
+            style="--data-class-color: {shipView?.designColor};"
+          >
+            Design Type:&nbsp;
+          </div>
+          <OverlayScrollbarsComponent
+            class="description-scrollbar"
+            options={{
+              scrollbars: {
+                theme: "starsector-scrollbar-theme",
+                autoHide: "never",
+              },
+            }}
+          >
+            <p style="width: calc(100% - 8px)">
+              {#each shipView?.description as line, i}
+                {#if i > 0}
+                  <br />
+                {/if}
+                {line}
+              {/each}
+            </p>
+          </OverlayScrollbarsComponent>
+          <br />
+          <p class="mb-0 price" data-price={shipView?.price}>
+            Base value: &nbsp;
           </p>
-        </OverlayScrollbarsComponent>
-        <br />
-        <p class="mb-0 price" data-price={shipView?.price}>
-          Base value: &nbsp;
-        </p>
+        </div>
       </div>
-    </div>
     {/if}
   </div>
 </WrapperView>

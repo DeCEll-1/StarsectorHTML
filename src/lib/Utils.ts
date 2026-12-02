@@ -1,4 +1,4 @@
-import { ICON_QUESTION_MARK } from "./Constants";
+import { BASE_PATH, ICON_QUESTION_MARK } from "./Constants";
 import { gameData } from "./GameData";
 import { substringLevenshtein } from "./Levenshtein";
 import { type ViewState, ViewType } from './Viewtypes';
@@ -26,7 +26,7 @@ export function resolveModImagePath(path: string | null | undefined, mod?: ModIn
   }
 
   const cleanPath = path.replace(/^\/+/, '');
-  return `/GameSources/mods/${targetMod.directory}/${cleanPath}`;
+  return `${BASE_PATH}/GameSources/mods/${targetMod.directory}/${cleanPath}`;
 }
 
 /**
@@ -49,14 +49,6 @@ export function resolveModImagePathFromOwner(path: string | null | undefined, ow
   }
   const ownerMod = mods.find(s => s.id == owner) ?? mods![0];
   return resolveModImagePath(path, ownerMod);
-}
-
-export function resolve_mod_icon(path: string | null | undefined, mod?: ModInfo): string {
-  if (path == null)
-    return ICON_QUESTION_MARK;
-
-  const cleanPath = path.replace(/^\/+/, '');
-  return `/GameSources/mods/${cleanPath}`;
 }
 
 export function capitalize(s: string | undefined) { return ((s?.[0] ?? "NULL").toUpperCase() + (s ?? "NULL").slice(1).toLowerCase()).replace("_", " "); }

@@ -1,6 +1,6 @@
 Set-Location $PSScriptRoot
 
-$root = $PSScriptRoot
+$root = "../public/GameSources/mods"
 
 $whitelist = @(
     # graphics

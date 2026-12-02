@@ -26,7 +26,6 @@ export type ViewState =
     csv?: WeaponCSV,
     weapon?: WeaponJson;
   }
-  // | { type: ViewType.Weapon; weaponId: string; damage: number }
   ;
 
 export const ViewStateFactory = {

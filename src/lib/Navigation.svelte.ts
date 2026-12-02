@@ -30,7 +30,8 @@ class NavigationState {
     this.#viewOnly = params.has("viewonly");
     this.#noDescription = params.has("nodescription");
     this.#noShareButton = params.has("nosharebutton");
-    this.#w = Number(params.get("w")) ?? undefined;
+    const wParam = params.get("w");
+    this.#w = wParam !== null ? Number(wParam) : undefined;
   }
 
   private handlePopState = (event: PopStateEvent) => {

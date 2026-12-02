@@ -26,6 +26,7 @@
   import { navState } from "../lib/Navigation.svelte";
   import { getWeaponCandidates } from "../lib/Views/WeaponViewUtils";
   import { gameData, getBarrelRenderingData } from "../lib/GameData";
+  import { onMount, tick } from "svelte";
 
   let {
     selectedMod,
@@ -306,6 +307,23 @@
       cycleIndex++;
     }
   }
+
+  $effect(() => {
+    // Track both the newly created list and the active selection
+    const currentElements = elements;
+    const activeId = selectedItemId;
+
+    if (!currentElements.length || !activeId) return;
+
+    tick().then(() => {
+      const target = list?.querySelector(
+        "button.element-highlight",
+      ) as HTMLButtonElement | null;
+
+      target?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      target?.focus({ preventScroll: true });
+    });
+  });
 </script>
 
 <svelte:window onkeydown={handleKeydown} />

@@ -2,9 +2,17 @@ const REPO_NAME = "StarsectorHTML";
 
 const getBasePath = (): string => {
   if (typeof window === "undefined") return `/${REPO_NAME}`;
-  return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" 
-    ? ""
-    : `/${REPO_NAME}`;
+
+  const repoPrefix = `/${REPO_NAME}`;
+  const isLocalhost =
+    window.location.hostname === "127.0.0.1" ||
+    window.location.hostname === "localhost";
+
+  if (isLocalhost && window.location.port === "4173") {
+    return repoPrefix;
+  }
+
+  return isLocalhost ? "" : repoPrefix;
 };
 
 export const BASE_PATH = getBasePath();

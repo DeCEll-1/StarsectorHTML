@@ -4,16 +4,19 @@
 -->
 
 <script lang="ts">
-    import { resolve_mod_icon } from "../lib/Utils";
-    import "../css/element-list.css"
+  import "../css/element-list.css";
+  import { resolveModImagePath } from "../lib/Utils";
 
-
-  let { mods, selectedMod = $bindable(null) }: { mods: ModInfo[]; selectedMod?: ModInfo | null } = $props();
+  let {
+    mods,
+    selectedMod = $bindable(null),
+  }: { mods: ModInfo[]; selectedMod?: ModInfo | null } = $props();
 
   function changeMods(mod: ModInfo) {
     selectedMod = mod;
   }
 </script>
+
 <!-- TODO: implement accessability thingamajigs like go to bottom go to top here -->
 <div class="offset codex-border codex-border-open-right element-list d-flex">
   <div class="header rounded-start-1">Indexed Mods</div>
@@ -28,8 +31,8 @@
         >
           <div>
             <img
-              alt={resolve_mod_icon(mod.icon, mod)}
-              src={resolve_mod_icon(mod.icon, mod)}
+              alt={resolveModImagePath(mod.icon, mod)}
+              src={resolveModImagePath(mod.icon, mod)}
             />
           </div>
           <div>

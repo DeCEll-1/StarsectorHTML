@@ -130,6 +130,9 @@ export function getSpritePath(ship: ShipJSON, skin?: Skin) {
   const modOwner = skin ? skin.owner : ship.owner;
   return resolveModImagePathFromOwner(spritePath, modOwner);
 }
+export function isStation(csv: ShipCSV): boolean {
+  return csv.hints.includes("STATION");
+}
 
 function isShipLegit(args: { ship?: ShipJSON, skin?: Skin, modId?: string, filter?: string; isStation?: boolean; } = {}) {
   args = { ...{ modId: "starsector-core", filter: "", isStation: false }, ...args };

@@ -18,7 +18,7 @@
 
 !/graphics/**
 
-/public/**/data/
+/public/GameSources/**/data/
 
 # uncomment these after implementing them
 # **/hullmods/
@@ -39,6 +39,7 @@
 !/public/GameSources/mods/merged_game_sources.json
 !/public/GameSources/mods/meta.txt
 /public/GameSources/zips
+/zips
 public/libs/SimpleBar/simplebar.js
 /node_modules
 /dist
